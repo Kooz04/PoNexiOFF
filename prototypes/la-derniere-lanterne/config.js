@@ -58,4 +58,6 @@ window.CONFIG = {
   bossCharge:    { value: 3.2, min: 1, max: 6, step: 0.1 },      // boss dash speed, times its walk
   bossChargeEvery: { value: 4, min: 1, max: 15, step: 0.5 },     // s between boss charges
   goldChance:    { value: 0.04, min: 0, max: 0.5, step: 0.01 },  // chance a kill drops gold
+  // ---- Touch ----
+  stickRadius:   { value: 70, min: 30, max: 160, step: 5 },      // px, how far the thumb pushes for full speed
 };

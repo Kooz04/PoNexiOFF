@@ -7,8 +7,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Dernière Lanterne</title>
+<meta name="claude:search" content="Un jeu d'action de survie à la Vampire Survivors : un vieux gardien de phare porte la dernière lanterne dans une forêt nocturne et repousse rats, loups, ours et cobras jusqu'à l'aube, puis affronte la Bête du Gévaudan. Il se déplace au joystick tactile ou au clavier, ses armes frappent seules et il choisit une amélioration à chaque niveau. Rendu peint réaliste en vue de dessus, halo de lumière chaude dans l'obscurité, interface dorée sur parchemin.">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { position: fixed; inset: 0; }
   body { font-variant-numeric: tabular-nums; }
   canvas { display: block; margin: 0 auto; }
 </style>
@@ -29,8 +32,11 @@ const W = 1280, H = 720;        // logical size
 const PIXEL = false;
 const FONT = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const TITLE = 'La Dernière Lanterne';
-const CONTROLS = ['ZQSD / WASD / Flèches : se déplacer', 'Les armes frappent toutes seules',
+const KEY_CONTROLS = ['ZQSD / WASD / Flèches : se déplacer', 'Les armes frappent toutes seules',
   '1 2 3 ou clic : choisir une amélioration', 'Échap / P : pause    M : muet'];
+const TOUCH_CONTROLS = ['Glisse le doigt : se déplacer', 'Les armes frappent toutes seules',
+  'Touche une carte : choisir une amélioration', 'Boutons en haut à droite : pause, muet'];
+let touchUI = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); // set again by the first touch
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
 const CHEAP = params.get('render') === 'cheap';
 let seed;
@@ -53,7 +59,7 @@ const dctx = dark.getContext('2d');
 function fit() {
   const k = Math.min(innerWidth / W, innerHeight / H);
   const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
-  const r = PIXEL ? 1 : s * (devicePixelRatio || 1);
+  const r = PIXEL ? 1 : s * Math.min(2, devicePixelRatio || 1); // capped: a 3x canvas costs a tablet its frame rate
   canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
   canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
@@ -87,17 +93,48 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => down.delete(e.code));
+// Touch: in play a finger anywhere becomes a floating joystick; elsewhere a touch is a click
+const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const PAUSE_BTN = { x: W - 44, y: 128 }, MUTE_BTN = { x: W - 104, y: 128 }, BTN_R = 24;
+const toLogical = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+const onBtn = (q, b) => Math.hypot(q.x - b.x, q.y - b.y) < BTN_R + 14;
 addEventListener('pointerdown', e => {
   startAudio();
-  const r = canvas.getBoundingClientRect();
-  clicks.push({ x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H });
+  if (e.pointerType === 'touch' || e.pointerType === 'pen') touchUI = true;
+  const q = toLogical(e);
+  if (scene === 'play' && touchUI) {
+    if (onBtn(q, PAUSE_BTN)) hit.add('KeyP');
+    else if (onBtn(q, MUTE_BTN)) hit.add('KeyM');
+    else if (stick.id === null) Object.assign(stick, { id: e.pointerId, ox: q.x, oy: q.y, x: q.x, y: q.y });
+    e.preventDefault(); return;
+  }
+  clicks.push(q);
 });
 let mouse = { x: -1, y: -1 };
 addEventListener('pointermove', e => {
-  const r = canvas.getBoundingClientRect();
-  mouse = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  const q = toLogical(e);
+  if (e.pointerId === stick.id) {
+    stick.x = q.x; stick.y = q.y;
+    const dx = q.x - stick.ox, dy = q.y - stick.oy, d = Math.hypot(dx, dy), R = tune.stickRadius;
+    if (d > R) { stick.ox = q.x - dx / d * R; stick.oy = q.y - dy / d * R; } // the base follows the finger
+  }
+  if (e.pointerType === 'mouse') mouse = q;
 });
-addEventListener('blur', () => down.clear());
+const lift = e => { if (e.pointerId === stick.id) stick.id = null; };
+addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+addEventListener('touchend', () => { if (audio && audio.ac.state === 'suspended') audio.ac.resume(); });
+addEventListener('blur', () => { down.clear(); stick.id = null; });
+function stickVec() {
+  if (stick.id === null) return [0, 0];
+  const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy), R = tune.stickRadius;
+  if (d < R * 0.12) return [0, 0];
+  return [dx / R, dy / R]; // up to length 1: a short push walks slowly
+}
+const inRect = (c, x, y, w, h) => c.x > x && c.x < x + w && c.y > y && c.y < y + h;
+function touchButton(label, x, y, w, h) {
+  panel(x, y, w, h, 12, 0.85);
+  shadowText(label, x + w / 2, y + h / 2, 22, GOLD_LIGHT, 'center', 'bold');
+}
 const held = (...codes) => codes.some(c => down.has(c));
 
 // ---- Audio: started on first input, mute on M --------------------------------------------
@@ -717,9 +754,11 @@ function updatePlay(dt) {
   if (held('KeyD', 'ArrowRight')) mx += 1;
   if (held('KeyW', 'ArrowUp')) my -= 1;
   if (held('KeyS', 'ArrowDown')) my += 1;
-  const ml = Math.hypot(mx, my);
+  const sv = stickVec(); mx += sv[0]; my += sv[1];
+  let ml = Math.hypot(mx, my);
+  if (ml > 1) { mx /= ml; my /= ml; ml = 1; }
   p.moving = ml > 0;
-  if (ml) { p.x += mx / ml * speedOf() * dt; p.y += my / ml * speedOf() * dt; p.walk += speedOf() * dt / 22; if (mx) p.face = Math.sign(mx); }
+  if (ml) { p.x += mx * speedOf() * dt; p.y += my * speedOf() * dt; p.walk += ml * speedOf() * dt / 22; if (Math.abs(mx) > 0.1) p.face = Math.sign(mx); }
   p.hp = Math.min(p.maxHp, p.hp + 0.3 * lv('heart') * dt);
   p.hurt = Math.max(0, p.hurt - dt);
   state.flash = Math.max(0, state.flash - dt);
@@ -853,7 +892,7 @@ function updatePlay(dt) {
 
   while (state.xp >= xpNeed(state.level)) { state.xp -= xpNeed(state.level); state.level++; state.pendingLevels++; }
   if (state.pendingLevels > 0 && scene === 'play') {
-    state.offers = buildOffers(); state.pick = 0; scene = 'levelup';
+    state.offers = buildOffers(); state.pick = 0; state.cardWait = 0.4; scene = 'levelup';
     tone(523, 0.1, 'triangle', 0.2); tone(659, 0.1, 'triangle', 0.2); tone(784, 0.25, 'triangle', 0.2);
     events.push({ type: 'levelup', level: state.level });
   }
@@ -1231,8 +1270,9 @@ const scenes = {
   title: {
     update(dt) {
       titleT += dt;
-      if (pressed('Enter') || pressed('Space') || clicks.length) { reset(); scene = 'play'; }
-      else if (pressed('KeyB')) { shopReturn = 'title'; shopPick = 0; scene = 'shop'; }
+      const toShop = clicks.some(c => inRect(c, W - 400, 620, 340, 50));
+      if (pressed('KeyB') || toShop) { shopReturn = 'title'; shopPick = 0; scene = 'shop'; }
+      else if (pressed('Enter') || pressed('Space') || clicks.length) { reset(); scene = 'play'; }
     },
     draw() {
       drawTitleBackdrop(titleT);
@@ -1242,10 +1282,11 @@ const scenes = {
       shadowText("Tiens jusqu'à l'aube.", W / 2, 202, 22, PARCH, 'center', 'italic');
       panel(60, 520, 420, 168, 14, 0.75);
       text('COMMANDES', 84, 546, 14, GOLD, 'left', 'bold', 3);
-      CONTROLS.forEach((c, i) => text(c, 84, 578 + i * 28, 17, PARCH, 'left'));
+      (touchUI ? TOUCH_CONTROLS : KEY_CONTROLS).forEach((c, i) => text(c, 84, 578 + i * 28, 17, PARCH, 'left'));
       panel(W - 400, 560, 340, 110, 14, 0.75);
-      shadowText('Entrée : commencer', W - 230, 596, 26, GOLD_LIGHT, 'center', 'bold');
-      text(`B : boutique  ·  ${meta.gold} or`, W - 230, 638, 18, PARCH, 'center');
+      shadowText(touchUI ? 'Touche pour commencer' : 'Entrée : commencer', W - 230, 596, 26, GOLD_LIGHT, 'center', 'bold');
+      text(`${touchUI ? 'Boutique' : 'B : boutique'}  ·  ${meta.gold} or`, W - 230, 642, 18, PARCH, 'center');
+      if (touchUI && innerHeight > innerWidth) shadowText("Tourne l'écran à l'horizontale pour jouer en grand", W / 2, 470, 22, '#ffd27a', 'center', 'bold');
     },
   },
   play: {
@@ -1267,7 +1308,8 @@ const scenes = {
       let take = -1;
       ['Digit1', 'Digit2', 'Digit3'].forEach((c, i) => { if (pressed(c) || pressed('Numpad' + (i + 1))) take = i; });
       if (pressed('Enter') || pressed('Space')) take = state.pick;
-      for (const c of clicks) for (let i = 0; i < 3; i++) { const r = cardRect(i); if (c.x > r.x && c.x < r.x + r.w && c.y > r.y && c.y < r.y + r.h) take = i; }
+      state.cardWait = Math.max(0, (state.cardWait || 0) - STEP);
+      if (!state.cardWait) for (const c of clicks) for (let i = 0; i < 3; i++) { const r = cardRect(i); if (c.x > r.x && c.x < r.x + r.w && c.y > r.y && c.y < r.y + r.h) take = i; }
       if (take >= 0 && o[take]) takeOffer(o[take]);
     },
     draw() {
@@ -1291,31 +1333,31 @@ const scenes = {
         wrap(d.desc, r.x + r.w / 2, r.y + 244, r.w - 48, 18, PARCH);
         if (d.recipe) text(d.recipe, r.x + r.w / 2, r.y + r.h - 32, 15, GOLD, 'center', 'italic');
       });
-      shadowText('1  2  3,  clic,  ou  ← →  puis  Entrée', W / 2, 600, 17, MUTED);
+      shadowText(touchUI ? 'Touche une carte' : '1  2  3,  clic,  ou  ← →  puis  Entrée', W / 2, 600, 17, MUTED);
     },
   },
   'levelup-exit': { update() { scene = 'play'; }, draw() { scenes.play.draw(); } },
   pause: {
-    update() { if (pressed('KeyP') || pressed('Escape')) scene = 'play'; },
+    update() { if (pressed('KeyP') || pressed('Escape') || clicks.length) scene = 'play'; },
     draw() {
       scenes.play.draw(); ctx.fillStyle = 'rgba(5,4,3,0.6)'; ctx.fillRect(0, 0, W, H);
       panel(W / 2 - 220, H / 2 - 80, 440, 150, 16, 0.85);
       shadowText('PAUSE', W / 2, H / 2 - 28, 44, GOLD_LIGHT, 'center', 'bold', 8);
       ornamentLine(W / 2 - 150, W / 2 + 150, H / 2 + 4);
-      text('Échap ou P pour reprendre  ·  M : muet', W / 2, H / 2 + 36, 18, PARCH);
+      text(touchUI ? "Touche l'écran pour reprendre" : 'Échap ou P pour reprendre  ·  M : muet', W / 2, H / 2 + 36, 18, PARCH);
     },
   },
   over: {
     update() {
-      if (pressed('KeyR') || pressed('Enter')) { reset(); scene = 'play'; }
-      else if (pressed('KeyB')) { shopReturn = 'over'; shopPick = 0; scene = 'shop'; }
+      if (pressed('KeyR') || pressed('Enter') || clicks.some(c => inRect(c, ...END_BTNS[0]))) { reset(); scene = 'play'; }
+      else if (pressed('KeyB') || clicks.some(c => inRect(c, ...END_BTNS[1]))) { shopReturn = 'over'; shopPick = 0; scene = 'shop'; }
     },
     draw() { endScreen('#d8c0a8'); },
   },
   results: {
     update() {
-      if (pressed('KeyR') || pressed('Enter')) { reset(); scene = 'play'; }
-      else if (pressed('KeyB')) { shopReturn = 'results'; shopPick = 0; scene = 'shop'; }
+      if (pressed('KeyR') || pressed('Enter') || clicks.some(c => inRect(c, ...END_BTNS[0]))) { reset(); scene = 'play'; }
+      else if (pressed('KeyB') || clicks.some(c => inRect(c, ...END_BTNS[1]))) { shopReturn = 'results'; shopPick = 0; scene = 'shop'; }
     },
     draw() { endScreen(GOLD_LIGHT); },
   },
@@ -1332,7 +1374,7 @@ const scenes = {
         if (l < it.max && meta.gold >= shopCost(l)) { meta.gold -= shopCost(l); meta.ups[it.id]++; saveMeta(); tone(1046, 0.15, 'triangle', 0.2); }
         else tone(120, 0.15, 'square', 0.1);
       }
-      if (pressed('Escape') || pressed('KeyB')) scene = shopReturn;
+      if (pressed('Escape') || pressed('KeyB') || clicks.some(c => inRect(c, ...SHOP_BACK))) scene = shopReturn;
     },
     draw() {
       const vg = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, H); vg.addColorStop(0, '#221c16'); vg.addColorStop(1, '#070605');
@@ -1349,10 +1391,12 @@ const scenes = {
         for (let j = 0; j < it.max; j++) diamond(712 + j * 18, y + 28, 6, j < l ? GOLD_LIGHT : 'rgba(201,162,92,0.22)');
         text(l >= it.max ? 'MAX' : `${shopCost(l)} or`, 916, y + 54, 17, meta.gold >= shopCost(l) || l >= it.max ? GOLD_LIGHT : '#8a7f70', 'right', 'bold');
       });
-      shadowText('1-4 ou Entrée : acheter  ·  Échap : retour', W / 2, 610, 18, MUTED);
+      if (touchUI) touchButton('Retour', ...SHOP_BACK);
+      else shadowText('1-4 ou Entrée : acheter  ·  Échap : retour', W / 2, 610, 18, MUTED);
     },
   },
 };
+const SHOP_BACK = [W / 2 - 100, 590, 200, 52];
 function endScreen(color) {
   scenes.play.draw();
   ctx.fillStyle = 'rgba(4,3,2,0.72)'; ctx.fillRect(0, 0, W, H);
@@ -1361,8 +1405,10 @@ function endScreen(color) {
   ornamentLine(W / 2 - 280, W / 2 + 280, H / 2 - 52);
   text(state.summary || '', W / 2, H / 2 - 14, 20, PARCH);
   drawCoin(W / 2 - 92, H / 2 + 26, titleT, 0); text(`Or en réserve : ${meta.gold}`, W / 2 - 76, H / 2 + 26, 19, GOLD_LIGHT, 'left');
-  shadowText('R ou Entrée : rejouer   ·   B : boutique', W / 2, H / 2 + 88, 22, GOLD_LIGHT, 'center', 'bold');
+  if (touchUI) { touchButton('Rejouer', ...END_BTNS[0]); touchButton('Boutique', ...END_BTNS[1]); }
+  else shadowText('R ou Entrée : rejouer   ·   B : boutique', W / 2, H / 2 + 88, 22, GOLD_LIGHT, 'center', 'bold');
 }
+const END_BTNS = [[W / 2 - 230, H / 2 + 60, 210, 56], [W / 2 + 20, H / 2 + 60, 210, 56]];
 function wrap(s, x, y, maxW, size, c) {
   ctx.font = `${size}px ${FONT}`; const words = s.split(' '); let line = '', yy = y;
   for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { text(line, x, yy, size, c); line = w; yy += size + 6; } else line = test; }
@@ -1382,8 +1428,31 @@ function tick() {
   ALPHA = acc / STEP;
   drawFrame();
 }
+function drawTouch() {
+  for (const [b, on] of [[PAUSE_BTN, false], [MUTE_BTN, muted]]) {
+    ctx.fillStyle = 'rgba(12,9,6,0.72)'; ctx.beginPath(); ctx.arc(b.x, b.y, BTN_R, 0, 7); ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  ctx.fillStyle = GOLD_LIGHT; // pause bars, then a speaker with waves or a cross
+  ctx.fillRect(PAUSE_BTN.x - 7, PAUSE_BTN.y - 9, 5, 18); ctx.fillRect(PAUSE_BTN.x + 2, PAUSE_BTN.y - 9, 5, 18);
+  const m = MUTE_BTN; ctx.beginPath(); ctx.moveTo(m.x - 10, m.y - 4); ctx.lineTo(m.x - 5, m.y - 4); ctx.lineTo(m.x + 2, m.y - 10);
+  ctx.lineTo(m.x + 2, m.y + 10); ctx.lineTo(m.x - 5, m.y + 4); ctx.lineTo(m.x - 10, m.y + 4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = GOLD_LIGHT; ctx.lineWidth = 2; ctx.beginPath();
+  if (muted) { ctx.moveTo(m.x + 6, m.y - 5); ctx.lineTo(m.x + 13, m.y + 5); ctx.moveTo(m.x + 13, m.y - 5); ctx.lineTo(m.x + 6, m.y + 5); }
+  else { ctx.arc(m.x + 3, m.y, 7, -0.8, 0.8); ctx.moveTo(m.x + 14, m.y - 9); ctx.arc(m.x + 3, m.y, 12, -0.8, 0.8); }
+  ctx.stroke();
+  if (stick.id !== null) {
+    const R = tune.stickRadius;
+    ctx.fillStyle = 'rgba(240,217,160,0.10)'; ctx.strokeStyle = 'rgba(240,217,160,0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(stick.ox, stick.oy, R, 0, 7); ctx.fill(); ctx.stroke();
+    const g = ctx.createRadialGradient(stick.x - 6, stick.y - 6, 2, stick.x, stick.y, R * 0.42);
+    g.addColorStop(0, 'rgba(255,236,190,0.9)'); g.addColorStop(1, 'rgba(201,162,92,0.55)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(stick.x, stick.y, R * 0.42, 0, 7); ctx.fill();
+  }
+}
 function drawFrame() {
   scenes[scene].draw();
+  if (scene === 'play' && touchUI) drawTouch();
   if (muted) shadowText('muet', W - 24, H - 24, 15, MUTED, 'right');
 }
 function frame() { tick(); requestAnimationFrame(frame); }

@@ -7,12 +7,13 @@ Survivors-like
 3. Difficulté : habituel
 4. Tranche ou test : Habituel
 After play: Je veux que se soit beaucoup plus réaliste vrai herbe vrai homme vrai bête et hud plus esthétique
+After play: Je suis sur ipad (jouer au doigt)
 
 **Pitch:** Seul avec ta lanterne au cœur d'une nuit qui grouille de créatures, tu tiens jusqu'à l'aube pendant que ta lumière devient une arme de plus en plus redoutable.
 
 **Genre:** survivors-like
 
-**Controls:** ZQSD / WASD ou flèches pour se déplacer ; les armes tirent seules ; clic ou 1-2-3 pour choisir une amélioration ; Échap pour la pause. *(guessed)*
+**Controls:** ZQSD / WASD ou flèches pour se déplacer ; les armes tirent seules ; clic ou 1-2-3 pour choisir une amélioration ; Échap pour la pause. Sur tablette : un doigt glissé n'importe où fait un joystick, on touche les cartes, boutons pause et muet en haut à droite. *(guessed)*
 
 **Question:** Est-ce que se faufiler dans une horde qui grossit, en assemblant sa propre build, tient en haleine pendant une partie de 8 minutes ? *(guessed)*
 
