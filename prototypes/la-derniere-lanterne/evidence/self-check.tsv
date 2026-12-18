@@ -1,0 +1,45 @@
+time	2026-12-18 19:31:11
+keep	lines	0	pinned	0
+briefword	Survivors	shown	evidence/play.png
+checklist	L1	unlisted	-	Look : clair-obscur en 2D vue de dessus, avec une prairie nocturne bleu-noir. Seul le halo de lumière chaude (ambre, or) autour du gardien révèle l'herbe, les pierres et les ennemis. Les créatures sont des silhouettes d'encre aux yeux luisants (violet, vert pâle). Les gemmes d'XP brillent en cyan. Signature : le halo vacille et grandit à chaque niveau, et la nuit pâlit vers l'aube à mesure que le chrono avance. Chaque figure est dessinée : pas d'emoji, pas de simples cercles. *(provisional)*	
+checklist	L2	unlisted	-	References : 20 Minutes Till Dawn (le clair-obscur et la lisibilité), Vampire Survivors (la boucle de montée en puissance). *(provisional)*	
+checklist	L3	unlisted	-	View : 2D · Camera : vue de dessus, centrée sur le joueur, sur un champ qui défile. *(provisional)*	
+checklist	F1	unlisted	-	Un champ nocturne qui défile et le halo de lumière	
+checklist	F2	unlisted	-	Des armes automatiques : éclats de lanterne, lames orbitales, onde de choc, chaînes de flammes *(guessed)*	
+checklist	F3	unlisted	-	Le choix d'amélioration à chaque niveau : 1 parmi 3, quelques emplacements, des armes qui montent de niveau	
+checklist	F4	unlisted	-	Une évolution : une arme au niveau max plus le bon objet passif donnent une arme plus forte, avec la recette affichée	
+checklist	F5	unlisted	-	4 types d'ennemis, chacun avec un comportement différent (lent, rapide, coriace, tireur), plus le boss de l'aube	
+checklist	F6	unlisted	-	Des gemmes aimantées et une horde qui grossit minute par minute	
+checklist	F7	unlisted	-	Le chrono de la nuit vers l'aube, le niveau et la vie toujours à l'écran	
+checklist	F8	unlisted	-	De l'or pour de petites améliorations permanentes, sauvegardées	
+checklist	M1	unlisted	-	Le gardien apparaît dans son halo, et deux ou trois ombres lentes approchent depuis le noir.	
+checklist	M2	unlisted	-	Il suffit de bouger : la lanterne lance d'elle-même des éclats sur l'ennemi le plus proche.	
+checklist	M3	unlisted	-	Les ombres tombent et lâchent des gemmes cyan qui filent vers toi.	
+checklist	M4	unlisted	-	Vers 30 à 40 secondes, premier niveau : la horde se fige et trois cartes s'affichent (nouvelle arme ou amélioration).	
+checklist	M5	unlisted	-	Ton choix apparaît aussitôt à l'écran, avec une lame de lumière en plus ou un halo plus large.	
+checklist	M6	unlisted	-	*(guessed)*	
+checklist	C1	unlisted	-	Vers 1 minute arrive le premier type rapide (des chauves-souris qui foncent), puis vers 3 minutes un type coriace, puis un tireur.	
+checklist	C2	unlisted	-	La foule s'épaissit chaque minute.	
+checklist	C3	unlisted	-	À 8 minutes, l'aube arrive avec un boss.	
+checklist	C4	unlisted	-	Si ta vie tombe à zéro, la partie est perdue et tu relances aussitôt.	
+checklist	C5	unlisted	-	L'or ramassé reste acquis pour les améliorations permanentes.	
+checklist	C6	unlisted	-	*(provisional)*	
+browser	HeadlessChrome/158.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	19px Georgia, "Times New Roman", serif	tabular	0
+digits	log	20px Georgia, "Times New Roman", serif	tabular	0
+digits	log	15px Georgia, "Times New Roman", serif	tabular	0
+digits	log	bold 20px Georgia, "Times New Roman", serif	tabular	0
+digits	log	18px Georgia, "Times New Roman", serif	tabular	0
+measure	step-time	play	0.026	1.300	340
+lane	play	stop	5.7	145
+uncaught	play	0
+text	play	canvas	115,30,170,41	21.0	4.67	inside	100 / 100
+text	play	canvas	22,57,96,72	28.5	16.82	inside	Niveau 1
+text	play	canvas	576,51,708,66	28.5	20.13	inside	Aube dans 7:54
+text	play	canvas	1192,28,1258,42	24.0	13.07	inside	3 ombres
+text	play	canvas	1229,57,1238,70	24.0	14.17	inside	0
+screen	play	drawn
+shot	play	prototypes/la-derniere-lanterne/evidence/play.png
+responds	changed	4

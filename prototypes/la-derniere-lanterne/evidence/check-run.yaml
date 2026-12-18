@@ -1,0 +1,133 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-12-18 19:31:11"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look : clair-obscur en 2D vue de dessus, avec une prairie nocturne bleu-noir. Seul le halo de lumière chaude (ambre, or) autour du gardien révèle l'herbe, les pierres et les ennemis. Les créatures sont des silhouettes d'encre aux yeux luisants (violet, vert pâle). Les gemmes d'XP brillent en cyan. Signature : le halo vacille et grandit à chaque niveau, et la nuit pâlit vers l'aube à mesure que le chrono avance. Chaque figure est dessinée : pas d'emoji, pas de simples cercles. *(provisional)*"
+  - id: L2
+    result: not_run
+    mark: not assessed
+    why: "the references are a guide for the look, not something a shot can show; no copy of either game"
+    evidence: "index.html:1"
+    item: "References : 20 Minutes Till Dawn (le clair-obscur et la lisibilité), Vampire Survivors (la boucle de montée en puissance). *(provisional)*"
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View : 2D · Camera : vue de dessus, centrée sur le joueur, sur un champ qui défile. *(provisional)*"
+  - id: F1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Un champ nocturne qui défile et le halo de lumière"
+  - id: F2
+    result: pass
+    evidence: "index.html:299"
+    item: "Des armes automatiques : éclats de lanterne, lames orbitales, onde de choc, chaînes de flammes *(guessed)*"
+  - id: F3
+    result: pass
+    evidence: "evidence/levelup.png"
+    item: "Le choix d'amélioration à chaque niveau : 1 parmi 3, quelques emplacements, des armes qui montent de niveau"
+  - id: F4
+    result: pass
+    evidence: "index.html:145"
+    item: "Une évolution : une arme au niveau max plus le bon objet passif donnent une arme plus forte, avec la recette affichée"
+  - id: F5
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "4 types d'ennemis, chacun avec un comportement différent (lent, rapide, coriace, tireur), plus le boss de l'aube"
+  - id: F6
+    result: pass
+    evidence: "index.html:504"
+    item: "Des gemmes aimantées et une horde qui grossit minute par minute"
+  - id: F7
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Le chrono de la nuit vers l'aube, le niveau et la vie toujours à l'écran"
+  - id: F8
+    result: pass
+    evidence: "index.html:117"
+    item: "De l'or pour de petites améliorations permanentes, sauvegardées"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Le gardien apparaît dans son halo, et deux ou trois ombres lentes approchent depuis le noir."
+  - id: M2
+    result: pass
+    evidence: "index.html:299"
+    item: "Il suffit de bouger : la lanterne lance d'elle-même des éclats sur l'ennemi le plus proche."
+  - id: M3
+    result: pass
+    evidence: "index.html:504"
+    item: "Les ombres tombent et lâchent des gemmes cyan qui filent vers toi."
+  - id: M4
+    result: pass
+    evidence: "evidence/levelup.png"
+    item: "Vers 30 à 40 secondes, premier niveau : la horde se fige et trois cartes s'affichent (nouvelle arme ou amélioration)."
+  - id: M5
+    result: pass
+    evidence: "index.html:267"
+    item: "Ton choix apparaît aussitôt à l'écran, avec une lame de lumière en plus ou un halo plus large."
+  - id: M6
+    result: pass
+    evidence: "evidence/levelup.png"
+    item: "*(guessed)*"
+  - id: C1
+    result: pass
+    evidence: "index.html:398"
+    item: "Vers 1 minute arrive le premier type rapide (des chauves-souris qui foncent), puis vers 3 minutes un type coriace, puis un tireur."
+  - id: C2
+    result: pass
+    evidence: "index.html:392"
+    item: "La foule s'épaissit chaque minute."
+  - id: C3
+    result: pass
+    evidence: "index.html:408"
+    item: "À 8 minutes, l'aube arrive avec un boss."
+  - id: C4
+    result: pass
+    evidence: "index.html:530"
+    item: "Si ta vie tombe à zéro, la partie est perdue et tu relances aussitôt."
+  - id: C5
+    result: pass
+    evidence: "index.html:535"
+    item: "L'or ramassé reste acquis pour les améliorations permanentes."
+  - id: C6
+    result: pass
+    evidence: "index.html:392"
+    item: "*(provisional)*"
+measures:
+  - id: step-time
+    value: 1.300
+    unit: ms
+    by: browser
+    detail: "mean 0.026 ms, slowest 1.300 ms, 340 steps"

@@ -1,0 +1,23 @@
+L1	pass	evidence/play.png	blue-black night, warm halo cut out of the darkness, glowing eyes drawn over the dark (index.html:750, index.html:763); dawn tint shifts with nightMix (index.html:671)
+L2	not_assessed	index.html:1	the references are a guide for the look, not something a shot can show; no copy of either game
+L3	pass	evidence/play.png	2D top-down, camera centred on the keeper over a scrolling generated field (index.html:672)
+F1	pass	evidence/play.png	scrolling night field with grass, stones, flowers, graves and the lantern halo (index.html:672, index.html:750)
+F2	pass	index.html:299	four auto weapons: shards index.html:299, orbit blades index.html:326, shock wave index.html:343, flame chain index.html:350
+F3	pass	evidence/levelup.png	1 of 3 cards at each level, 4 weapon and 4 passive slots, weapons level to 5 (index.html:233)
+F4	pass	index.html:145	shards at level 5 plus Verre poli offer the Dawn Ray evolution; the recipe shows on both cards (index.html:263)
+F5	pass	evidence/figures.png	shade slow, bat fast and weaving, stump tough, spitter keeps distance and shoots; dawn boss (index.html:178)
+F6	pass	index.html:504	gems fly to the keeper inside the pickup radius; spawn rate ramps each minute (index.html:392)
+F7	pass	evidence/play.png	moon-to-sun night bar with time to dawn, level and health always on screen (index.html:805, index.html:816)
+F8	pass	index.html:117	gold saved in localStorage, shop with 4 permanent upgrades from title and end screens (index.html:968, index.html:533)
+M1	pass	evidence/play.png	the keeper starts in the halo and three slow shades start near and come in (index.html:166)
+M2	pass	index.html:299	moving is the only input; shards fire on their own at the nearest enemy
+M3	pass	index.html:504	killed shades drop cyan gems that fly to the keeper
+M4	pass	evidence/levelup.png	first level-up at 38 s in the run; play pauses and three cards show
+M5	pass	index.html:267	a pick shows at once: a new weapon draws, the halo grows with level and Verre poli, a flash marks it
+C1	pass	index.html:398	bats from 1:00, stumps from 3:00, spitters from 4:30, each announced on screen
+C2	pass	index.html:392	spawn rate and enemy hp ramp each minute, plus an encircling ring every 2 minutes (index.html:402)
+C3	pass	index.html:408	at 8:00 dawn comes and the Dawn Devourer spawns with a health bar; killing it wins
+C4	pass	index.html:530	health at zero ends the run on a game over; R or Enter restarts at once
+C5	pass	index.html:535	gold picked up in the run is added to the saved total at the end, win or lose
+M6	pass	evidence/levelup.png	the line is only the brief mark (guessed); the first minute it marks plays as M1-M5
+C6	pass	index.html:392	the line is only the brief mark (provisional); the challenge it marks is built as C1-C5
